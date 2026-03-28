@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code セットアップガイド</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sakura-pink: #f8c8d4;
+      --sakura-deep: #e8a0b4;
+      --sakura-light: #fef0f5;
+      --sakura-white: #fff8fa;
+      --sakura-petal: #f4b4c8;
+      --sakura-brown: #8b6f5e;
+      --sakura-dark: #5c4a42;
+      --sakura-gold: #c9a96e;
+      --sakura-bg: #fdf6f8;
+      --sakura-accent: #d4809e;
+      --sakura-soft: #f9dce6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Hiragino Maru Gothic Pro', sans-serif;
+      background: var(--sakura-bg);
+      color: var(--sakura-dark);
+      line-height: 1.8;
+      overflow-x: hidden;
+    }
+
+    /* Sakura Petals Animation */
+    .sakura-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -20px;
+      opacity: 0.7;
+      animation: fall linear infinite;
+    }
+
+    .petal svg {
+      filter: drop-shadow(0 1px 2px rgba(232, 160, 180, 0.3));
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg) translateX(0);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.7;
+      }
+      90% {
+        opacity: 0.5;
+      }
+      100% {
+        transform: translateY(105vh) rotate(720deg) translateX(100px);
+        opacity: 0;
+      }
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #fef0f5 0%, #f8c8d4 30%, #f4b4c8 60%, #e8a0b4 100%);
+      padding: 60px 20px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      width: 100%;
+      height: 80px;
+      background: var(--sakura-bg);
+      clip-path: ellipse(55% 100% at 50% 100%);
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      padding: 6px 20px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      color: var(--sakura-accent);
+      margin-bottom: 20px;
+      letter-spacing: 0.1em;
+    }
+
+    .header h1 {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: var(--sakura-dark);
+      margin-bottom: 12px;
+      text-shadow: 0 2px 8px rgba(255, 255, 255, 0.5);
+    }
+
+    .header h1 span {
+      color: var(--sakura-accent);
+    }
+
+    .header p {
+      font-size: 1.1rem;
+      color: var(--sakura-brown);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .sakura-branch {
+      position: absolute;
+      top: 10px;
+      right: -20px;
+      font-size: 5rem;
+      opacity: 0.3;
+      transform: rotate(-15deg);
+    }
+
+    .sakura-branch-left {
+      position: absolute;
+      top: 30px;
+      left: -10px;
+      font-size: 4rem;
+      opacity: 0.25;
+      transform: rotate(15deg) scaleX(-1);
+    }
+
+    /* Navigation */
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      position: sticky;
+      top: 0;
+      background: rgba(253, 246, 248, 0.9);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      border-bottom: 1px solid var(--sakura-soft);
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--sakura-brown);
+      padding: 8px 18px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav a:hover, .nav a.active {
+      background: var(--sakura-pink);
+      color: var(--sakura-dark);
+      border-color: var(--sakura-deep);
+    }
+
+    /* OS Toggle */
+    .os-toggle-wrapper {
+      text-align: center;
+      padding: 30px 20px 10px;
+    }
+
+    .os-toggle {
+      display: inline-flex;
+      background: white;
+      border-radius: 50px;
+      padding: 5px;
+      box-shadow: 0 2px 15px rgba(232, 160, 180, 0.2);
+      border: 1px solid var(--sakura-soft);
+    }
+
+    .os-btn {
+      padding: 10px 30px;
+      border: none;
+      background: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--sakura-brown);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .os-btn.active {
+      background: linear-gradient(135deg, var(--sakura-pink), var(--sakura-deep));
+      color: white;
+      box-shadow: 0 3px 10px rgba(232, 160, 180, 0.4);
+    }
+
+    .os-btn .icon {
+      font-size: 1.2rem;
+    }
+
+    /* Main Content */
+    .main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 20px 60px;
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 40px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-number {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--sakura-pink), var(--sakura-deep));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(232, 160, 180, 0.3);
+    }
+
+    .section-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--sakura-dark);
+    }
+
+    /* Card */
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 28px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 20px rgba(232, 160, 180, 0.1);
+      border: 1px solid var(--sakura-soft);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 25px rgba(232, 160, 180, 0.2);
+    }
+
+    .card h3 {
+      font-size: 1.1rem;
+      color: var(--sakura-accent);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card p {
+      color: var(--sakura-brown);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+
+    /* Code Block */
+    .code-block {
+      background: linear-gradient(135deg, #2d2235 0%, #1e1a2e 100%);
+      border-radius: 14px;
+      padding: 20px 24px;
+      margin: 14px 0;
+      position: relative;
+      overflow-x: auto;
+      border: 1px solid rgba(244, 180, 200, 0.15);
+    }
+
+    .code-block::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--sakura-pink), var(--sakura-deep), var(--sakura-gold));
+      border-radius: 14px 14px 0 0;
+    }
+
+    .code-block code {
+      font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.9rem;
+      color: #f0dce4;
+      line-height: 1.7;
+      white-space: pre;
+    }
+
+    .code-block .comment {
+      color: #8b7a85;
+    }
+
+    .code-block .command {
+      color: #f8c8d4;
+    }
+
+    .code-block .flag {
+      color: #c9a96e;
+    }
+
+    .code-block .prompt {
+      color: #e8a0b4;
+      user-select: none;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f0dce4;
+      padding: 5px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: inherit;
+      transition: all 0.3s;
+      backdrop-filter: blur(4px);
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .copy-btn.copied {
+      background: rgba(232, 160, 180, 0.3);
+      border-color: var(--sakura-pink);
+    }
+
+    /* Info Box */
+    .info-box {
+      background: linear-gradient(135deg, var(--sakura-white), var(--sakura-light));
+      border-left: 4px solid var(--sakura-petal);
+      border-radius: 0 14px 14px 0;
+      padding: 16px 20px;
+      margin: 14px 0;
+      font-size: 0.9rem;
+      color: var(--sakura-brown);
+    }
+
+    .info-box.warning {
+      border-left-color: var(--sakura-gold);
+      background: linear-gradient(135deg, #fdf8ef, #fef5e7);
+    }
+
+    .info-box .icon {
+      margin-right: 6px;
+    }
+
+    /* List */
+    .feature-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .feature-list li {
+      padding: 8px 0;
+      padding-left: 24px;
+      position: relative;
+      color: var(--sakura-brown);
+      font-size: 0.95rem;
+    }
+
+    .feature-list li::before {
+      content: '';
+      position: absolute;
+      left: 4px;
+      top: 16px;
+      width: 8px;
+      height: 8px;
+      background: var(--sakura-petal);
+      border-radius: 50%;
+    }
+
+    /* OS Specific Content */
+    .os-content {
+      display: none;
+    }
+
+    .os-content.active {
+      display: block;
+    }
+
+    /* Tabs within section */
+    .tab-group {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 16px;
+      background: var(--sakura-light);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--sakura-brown);
+      transition: all 0.3s;
+    }
+
+    .tab-btn.active {
+      background: white;
+      color: var(--sakura-accent);
+      box-shadow: 0 2px 8px rgba(232, 160, 180, 0.15);
+    }
+
+    /* Progress Steps */
+    .steps {
+      position: relative;
+      padding-left: 30px;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--sakura-pink), var(--sakura-deep));
+      border-radius: 1px;
+    }
+
+    .step {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .step::before {
+      content: '';
+      position: absolute;
+      left: -24px;
+      top: 8px;
+      width: 10px;
+      height: 10px;
+      background: white;
+      border: 2px solid var(--sakura-petal);
+      border-radius: 50%;
+    }
+
+    .step-title {
+      font-weight: 700;
+      color: var(--sakura-dark);
+      margin-bottom: 6px;
+    }
+
+    .step p {
+      color: var(--sakura-brown);
+      font-size: 0.9rem;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 40px 20px;
+      background: linear-gradient(135deg, var(--sakura-light), var(--sakura-soft));
+      border-top: 1px solid var(--sakura-soft);
+      color: var(--sakura-brown);
+      font-size: 0.85rem;
+    }
+
+    .footer-sakura {
+      font-size: 2rem;
+      margin-bottom: 10px;
+      letter-spacing: 8px;
+    }
+
+    /* Link */
+    a.link {
+      color: var(--sakura-accent);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--sakura-petal);
+      transition: all 0.3s;
+    }
+
+    a.link:hover {
+      color: var(--sakura-dark);
+      border-bottom-style: solid;
+    }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .header h1 {
+        font-size: 1.8rem;
+      }
+      .header p {
+        font-size: 0.95rem;
+      }
+      .nav {
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .nav a {
+        font-size: 0.8rem;
+        padding: 6px 12px;
+      }
+      .card {
+        padding: 20px;
+      }
+      .os-btn {
+        padding: 8px 20px;
+        font-size: 0.85rem;
+      }
+    }
+
+    /* Smooth scroll */
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* Decorative flower divider */
+    .divider {
+      text-align: center;
+      margin: 40px 0;
+      color: var(--sakura-petal);
+      font-size: 1.2rem;
+      letter-spacing: 12px;
+      opacity: 0.6;
+    }
+
+    /* Checklist */
+    .checklist {
+      list-style: none;
+      padding: 0;
+    }
+
+    .checklist li {
+      padding: 6px 0;
+      padding-left: 28px;
+      position: relative;
+      font-size: 0.95rem;
+      color: var(--sakura-brown);
+    }
+
+    .checklist li::before {
+      content: '[ ]';
+      position: absolute;
+      left: 0;
+      color: var(--sakura-petal);
+      font-family: monospace;
+      font-size: 0.85rem;
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid var(--sakura-soft);
+      padding: 16px 0;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-q {
+      font-weight: 700;
+      color: var(--sakura-dark);
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .faq-q::before {
+      content: 'Q.';
+      color: var(--sakura-accent);
+      font-size: 1.1rem;
+    }
+
+    .faq-a {
+      padding-left: 28px;
+      color: var(--sakura-brown);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sakura Petals -->
+  <div class="sakura-container" id="sakura"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="sakura-branch">🌸</div>
+    <div class="sakura-branch-left">🌸</div>
+    <div class="header-badge">Setup Guide 2026</div>
+    <h1><span>Claude Code</span><br>セットアップガイド</h1>
+    <p>はじめてのClaude Codeを、やさしくていねいにご案内します</p>
+  </header>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <a href="#about">Claude Codeとは</a>
+    <a href="#prepare">事前準備</a>
+    <a href="#install">インストール</a>
+    <a href="#setup">初期設定</a>
+    <a href="#usage">使い方</a>
+    <a href="#faq">FAQ</a>
+  </nav>
+
+  <!-- OS Toggle -->
+  <div class="os-toggle-wrapper">
+    <div class="os-toggle">
+      <button class="os-btn active" onclick="switchOS('mac')" id="btn-mac">
+        <span class="icon"></span> Mac
+      </button>
+      <button class="os-btn" onclick="switchOS('win')" id="btn-win">
+        <span class="icon">🪟</span> Windows
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- About Section -->
+    <section class="section" id="about">
+      <div class="section-header">
+        <div class="section-number">1</div>
+        <h2 class="section-title">Claude Code ってなに？</h2>
+      </div>
+
+      <div class="card">
+        <h3>🌷 AIと一緒にコーディング</h3>
+        <p>
+          Claude Codeは、Anthropic社が提供するAIコーディングアシスタントです。
+          ターミナル（コマンドライン）から直接Claudeに質問したり、コードを書いてもらったりできます。
+        </p>
+        <ul class="feature-list">
+          <li>ターミナルから直接AIとペアプログラミング</li>
+          <li>コードの生成・修正・レビューをAIがサポート</li>
+          <li>ファイルの読み書き、Gitの操作なども自動化</li>
+          <li>プロジェクトの文脈を理解した高精度な提案</li>
+          <li>VS Code・JetBrainsなどのIDEとも連携可能</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>🎀 こんな方におすすめ</h3>
+        <ul class="feature-list">
+          <li>コーディングを効率化したいエンジニア</li>
+          <li>プログラミングを学んでいる方</li>
+          <li>コードレビューやデバッグを素早く行いたい方</li>
+          <li>新しいプロジェクトを素早く立ち上げたい方</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="divider">✿ ✿ ✿</div>
+
+    <!-- Prerequisites -->
+    <section class="section" id="prepare">
+      <div class="section-header">
+        <div class="section-number">2</div>
+        <h2 class="section-title">事前準備</h2>
+      </div>
+
+      <div class="card">
+        <h3>🔑 必要なもの</h3>
+        <ul class="checklist">
+          <li>Anthropicアカウント（APIキーまたはMaxプラン）</li>
+          <li>Node.js v18以上</li>
+          <li>ターミナル（Mac: Terminal.app / Windows: PowerShell）</li>
+          <li>インターネット接続</li>
+        </ul>
+      </div>
+
+      <!-- Mac Prerequisites -->
+      <div class="os-content mac-content active">
+        <div class="card">
+          <h3> Macの事前準備</h3>
+          <p>Macにはターミナルが標準で入っています。Node.jsのインストールを確認しましょう。</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+            <code><span class="comment"># Node.jsのバージョンを確認</span>
+<span class="prompt">$ </span><span class="command">node</span> <span class="flag">--version</span>
+
+<span class="comment"># v18以上が表示されればOK！</span>
+<span class="comment"># インストールされていない場合は Homebrew で：</span>
+<span class="prompt">$ </span><span class="command">brew install</span> <span class="flag">node</span></code>
+          </div>
+          <div class="info-box">
+            <span class="icon">💡</span>
+            Homebrewが未インストールの場合は、先に <a class="link" href="https://brew.sh/ja/" target="_blank">Homebrew公式サイト</a> からインストールしてください。
+          </div>
+        </div>
+      </div>
+
+      <!-- Windows Prerequisites -->
+      <div class="os-content win-content">
+        <div class="card">
+          <h3>🪟 Windowsの事前準備</h3>
+          <p>WindowsではPowerShellまたはWSL2（Windows Subsystem for Linux）を使用します。</p>
+
+          <div class="step-title" style="margin-top:16px; margin-bottom:8px;">方法1: WSL2を使う（推奨）</div>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+            <code><span class="comment"># PowerShellを管理者として開いて実行</span>
+<span class="prompt">PS&gt; </span><span class="command">wsl</span> <span class="flag">--install</span>
+
+<span class="comment"># PCを再起動後、WSLターミナルでNode.jsをインストール</span>
+<span class="prompt">$ </span><span class="command">curl -fsSL</span> https://deb.nodesource.com/setup_20.x | sudo -E bash -
+<span class="prompt">$ </span><span class="command">sudo apt install</span> <span class="flag">-y</span> nodejs</code>
+          </div>
+
+          <div class="step-title" style="margin-top:20px; margin-bottom:8px;">方法2: PowerShellで直接使う</div>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+            <code><span class="comment"># Node.js公式サイトからインストーラーをダウンロード</span>
+<span class="comment"># https://nodejs.org/ からLTS版をインストール</span>
+
+<span class="comment"># インストール後、PowerShellで確認</span>
+<span class="prompt">PS&gt; </span><span class="command">node</span> <span class="flag">--version</span></code>
+          </div>
+
+          <div class="info-box">
+            <span class="icon">💡</span>
+            WSL2を使うとLinux環境がそのまま使えるので、開発体験がよりスムーズになります。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider">✿ ✿ ✿</div>
+
+    <!-- Installation -->
+    <section class="section" id="install">
+      <div class="section-header">
+        <div class="section-number">3</div>
+        <h2 class="section-title">インストール</h2>
+      </div>
+
+      <!-- Mac Install -->
+      <div class="os-content mac-content active">
+        <div class="card">
+          <h3>🌸 Macへのインストール</h3>
+          <p>npmを使ってグローバルにインストールします。</p>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+            <code><span class="comment"># Claude Codeをインストール</span>
+<span class="prompt">$ </span><span class="command">npm install</span> <span class="flag">-g</span> @anthropic-ai/claude-code</code>
+          </div>
+          <div class="info-box">
+            <span class="icon">✨</span>
+            これだけでインストール完了です！
+          </div>
+        </div>
+      </div>
+
+      <!-- Windows Install -->
+      <div class="os-content win-content">
+        <div class="card">
+          <h3>🪟 Windowsへのインストール</h3>
+
+          <div class="step-title" style="margin-bottom:8px;">WSL2の場合（推奨）</div>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+            <code><span class="comment"># WSLターミナルで実行</span>
+<span class="prompt">$ </span><span class="command">npm install</span> <span class="flag">-g</span> @anthropic-ai/claude-code</code>
+          </div>
+
+          <div class="step-title" style="margin-top:20px; margin-bottom:8px;">PowerShellの場合</div>
+          <div class="code-block">
+            <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+            <code><span class="comment"># PowerShellで実行</span>
+<span class="prompt">PS&gt; </span><span class="command">npm install</span> <span class="flag">-g</span> @anthropic-ai/claude-code</code>
+          </div>
+
+          <div class="info-box warning">
+            <span class="icon">⚠️</span>
+            権限エラーが出る場合は、PowerShellを「管理者として実行」してください。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider">✿ ✿ ✿</div>
+
+    <!-- Setup -->
+    <section class="section" id="setup">
+      <div class="section-header">
+        <div class="section-number">4</div>
+        <h2 class="section-title">初期設定</h2>
+      </div>
+
+      <div class="card">
+        <h3>🌷 Claude Codeを起動する</h3>
+        <p>ターミナルで以下のコマンドを実行して、Claude Codeを起動しましょう。</p>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+          <code><span class="comment"># Claude Codeを起動</span>
+<span class="prompt">$ </span><span class="command">claude</span></code>
+        </div>
+        <p>初回起動時は、認証の設定が必要です。</p>
+      </div>
+
+      <div class="card">
+        <h3>🔐 認証方法を選ぶ</h3>
+        <p>認証方法は2つあります。お好みの方法を選んでください。</p>
+
+        <div class="steps">
+          <div class="step">
+            <div class="step-title">方法A: Anthropic Maxプラン（おすすめ）</div>
+            <p>
+              Claude Maxプラン（月額$100〜）に加入すると、ブラウザ認証で簡単に使えます。
+              初回起動時に表示されるURLをブラウザで開いて認証するだけ！
+            </p>
+          </div>
+          <div class="step">
+            <div class="step-title">方法B: APIキーを使う</div>
+            <p>Anthropicコンソールで発行したAPIキーを環境変数に設定します。</p>
+            <div class="os-content mac-content active">
+              <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+                <code><span class="comment"># ~/.zshrc に追加</span>
+<span class="prompt">$ </span><span class="command">echo</span> 'export ANTHROPIC_API_KEY="sk-ant-xxxxx"' >> ~/.zshrc
+<span class="prompt">$ </span><span class="command">source</span> ~/.zshrc</code>
+              </div>
+            </div>
+            <div class="os-content win-content">
+              <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+                <code><span class="comment"># WSLの場合: ~/.bashrc に追加</span>
+<span class="prompt">$ </span><span class="command">echo</span> 'export ANTHROPIC_API_KEY="sk-ant-xxxxx"' >> ~/.bashrc
+<span class="prompt">$ </span><span class="command">source</span> ~/.bashrc
+
+<span class="comment"># PowerShellの場合: ユーザー環境変数に設定</span>
+<span class="prompt">PS&gt; </span><span class="command">[System.Environment]::SetEnvironmentVariable</span>("ANTHROPIC_API_KEY", "sk-ant-xxxxx", "User")</code>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>✅ 動作確認</h3>
+        <p>設定が完了したら、試しにClaude Codeに話しかけてみましょう。</p>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+          <code><span class="prompt">$ </span><span class="command">claude</span>
+
+<span class="comment"># Claude Codeが起動したら、メッセージを入力</span>
+<span class="prompt">&gt; </span>こんにちは！自己紹介してください</code>
+        </div>
+        <div class="info-box">
+          <span class="icon">🎉</span>
+          Claudeが返事をしてくれたら、セットアップ成功です！おめでとうございます！
+        </div>
+      </div>
+    </section>
+
+    <div class="divider">✿ ✿ ✿</div>
+
+    <!-- Usage -->
+    <section class="section" id="usage">
+      <div class="section-header">
+        <div class="section-number">5</div>
+        <h2 class="section-title">基本的な使い方</h2>
+      </div>
+
+      <div class="card">
+        <h3>💬 よく使うコマンド</h3>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+          <code><span class="comment"># プロジェクトのディレクトリに移動してから起動</span>
+<span class="prompt">$ </span><span class="command">cd</span> my-project
+<span class="prompt">$ </span><span class="command">claude</span>
+
+<span class="comment"># ワンショットで質問する（起動せず1回だけ）</span>
+<span class="prompt">$ </span><span class="command">claude</span> <span class="flag">-p</span> "このプロジェクトの構成を教えて"
+
+<span class="comment"># ファイルを指定して質問する</span>
+<span class="prompt">$ </span><span class="command">cat</span> main.py | <span class="command">claude</span> <span class="flag">-p</span> "このコードをレビューして"</code>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⌨️ 対話モードのショートカット</h3>
+        <ul class="feature-list">
+          <li><code>/help</code> — ヘルプを表示</li>
+          <li><code>/clear</code> — 会話をリセット</li>
+          <li><code>/compact</code> — 会話を要約して圧縮</li>
+          <li><code>/cost</code> — 現在のセッションのコストを表示</li>
+          <li><code>/doctor</code> — セットアップの問題を診断</li>
+          <li><code>Ctrl + C</code> — 現在の応答を停止</li>
+          <li><code>Esc</code> を2回 — Claude Codeを終了</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>🎨 IDE連携</h3>
+        <p>VS CodeやJetBrains IDEからもClaude Codeを使えます。</p>
+        <ul class="feature-list">
+          <li><strong>VS Code:</strong> 拡張機能「Claude Code」をインストール</li>
+          <li><strong>JetBrains:</strong> プラグイン「Claude Code」をインストール</li>
+          <li>IDEのターミナルから <code>claude</code> コマンドでも起動可能</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>📝 CLAUDE.mdでカスタマイズ</h3>
+        <p>
+          プロジェクトのルートに <code>CLAUDE.md</code> ファイルを置くと、
+          Claude Codeにプロジェクト固有の指示を与えられます。
+        </p>
+        <div class="code-block">
+          <button class="copy-btn" onclick="copyCode(this)">コピー</button>
+          <code><span class="comment"># CLAUDE.md の例</span>
+
+このプロジェクトはTypeScript + Reactで構築されています。
+テストにはVitestを使用しています。
+
+コーディングルール：
+- 関数コンポーネントを使うこと
+- 日本語でコメントを書くこと
+- テストは必ず書くこと</code>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider">✿ ✿ ✿</div>
+
+    <!-- FAQ -->
+    <section class="section" id="faq">
+      <div class="section-header">
+        <div class="section-number">6</div>
+        <h2 class="section-title">よくある質問</h2>
+      </div>
+
+      <div class="card">
+        <div class="faq-item">
+          <div class="faq-q">料金はどのくらいかかりますか？</div>
+          <div class="faq-a">
+            Maxプランは月額$100（Max5）から。APIキー利用の場合は使った分だけの従量課金です。
+            まずはMaxプランの無料トライアルから始めるのがおすすめです。
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">コードは外部に送信されますか？</div>
+          <div class="faq-a">
+            はい、質問やコードの一部はAnthropicのAPIに送信されます。
+            機密性の高いコードを扱う場合は、送信内容に注意してください。
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">オフラインでも使えますか？</div>
+          <div class="faq-a">
+            いいえ、Claude Codeの利用にはインターネット接続が必要です。
+            AIモデルはクラウド上で動作しています。
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">npmのインストール時にエラーが出ます</div>
+          <div class="faq-a">
+            Node.jsのバージョンがv18以上であることを確認してください。
+            権限エラーの場合は <code>sudo npm install -g @anthropic-ai/claude-code</code>（Mac/Linux）
+            または管理者権限でPowerShellを開いて実行してください（Windows）。
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <div class="faq-q">WindowsのWSL2とPowerShell、どちらがいいですか？</div>
+          <div class="faq-a">
+            WSL2がおすすめです。Linux環境と同じコマンドが使えるため、
+            ドキュメントやチュートリアルをそのまま実行できます。
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-sakura">🌸🌸🌸</div>
+    <p>Claude Code Setup Guide</p>
+    <p style="margin-top:4px; opacity:0.7;">Made with love and sakura petals</p>
+  </footer>
+
+  <script>
+    // OS Switcher
+    function switchOS(os) {
+      document.getElementById('btn-mac').classList.toggle('active', os === 'mac');
+      document.getElementById('btn-win').classList.toggle('active', os === 'win');
+
+      document.querySelectorAll('.mac-content').forEach(el => {
+        el.classList.toggle('active', os === 'mac');
+      });
+      document.querySelectorAll('.win-content').forEach(el => {
+        el.classList.toggle('active', os === 'win');
+      });
+    }
+
+    // Copy Code
+    function copyCode(btn) {
+      const codeBlock = btn.parentElement.querySelector('code');
+      const text = codeBlock.innerText
+        .replace(/^\$ /gm, '')
+        .replace(/^PS> /gm, '')
+        .replace(/^# .*$/gm, '')
+        .replace(/^\n+|\n+$/g, '')
+        .replace(/\n{2,}/g, '\n');
+      navigator.clipboard.writeText(text).then(() => {
+        btn.textContent = 'コピーしました！';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.textContent = 'コピー';
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    // Sakura Petals Animation
+    function createPetal() {
+      const container = document.getElementById('sakura');
+      const petal = document.createElement('div');
+      petal.className = 'petal';
+      petal.style.left = Math.random() * 100 + '%';
+      petal.style.animationDuration = (Math.random() * 6 + 8) + 's';
+      petal.style.animationDelay = Math.random() * 2 + 's';
+
+      const size = Math.random() * 12 + 10;
+      const colors = ['#f8c8d4', '#f4b4c8', '#e8a0b4', '#fce4ec', '#f9dce6'];
+      const color = colors[Math.floor(Math.random() * colors.length)];
+
+      petal.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 20 20">
+        <path d="M10 0 C13 7, 20 10, 10 20 C0 10, 7 7, 10 0Z" fill="${color}" opacity="0.8"/>
+      </svg>`;
+
+      container.appendChild(petal);
+
+      setTimeout(() => petal.remove(), 14000);
+    }
+
+    // Create petals periodically
+    setInterval(createPetal, 800);
+    // Initial burst
+    for (let i = 0; i < 6; i++) {
+      setTimeout(createPetal, i * 200);
+    }
+
+    // Smooth active nav highlight
+    const sections = document.querySelectorAll('.section');
+    const navLinks = document.querySelectorAll('.nav a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const top = section.offsetTop - 120;
+        if (scrollY >= top) {
+          current = section.id;
+        }
+      });
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+      });
+    });
+  </script>
+
+</body>
+</html>
